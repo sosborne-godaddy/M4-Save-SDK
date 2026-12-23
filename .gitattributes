@@ -1,0 +1,6 @@
+counter.cpr -text
+*.zip -text
+*.png -text
+*.cpr -text
+*.m4 -text
+demo/files/* -text

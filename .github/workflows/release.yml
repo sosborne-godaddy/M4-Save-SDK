@@ -1,0 +1,24 @@
+name: Prepare v1.0 draft release
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify both downloads
+        run: |
+          cd downloads
+          cp ../counter.cpr .
+          sha256sum --check SHA256SUMS.txt
+      - name: Attach files to an unpublished draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0 --draft --target "$GITHUB_SHA" --title "M4-Save-SDK v1.0" --notes-file RELEASE.md counter.cpr downloads/M4-Save-SDK-v1.0.zip downloads/SHA256SUMS.txt
