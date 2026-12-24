@@ -4,6 +4,8 @@
 
 Use one CPR and one save format on both devices. This guide covers **M4 Navigator v1.0** and its **M4SAVE v1** interface for Amstrad Plus cartridge games. The example and library use RASM.
 
+**Confirmed on real hardware.** A save transferred from M4 WiFi to PicoGX and back retained progress without conversion. Both paths must use the same game ID and record layout inside the 16 KiB file.
+
 If your game already uses this interface, **the move to `/saves/` requires no game changes or rebuild**. Navigator chooses the file and passes an open handle to the cartridge. PicoGX manages its own file. The game never needs an SD path.
 
 | File | Purpose |
@@ -135,7 +137,7 @@ The M4 commit sequence uses `SEEK 0`, `WRITE N`, `SEEK #2001` and `READ 1` on th
 
 - Start with a unique filename and no save. Browse without launching, then launch through `|NAV`. Check for exactly one 16,384-byte file under `/saves/`.
 - Save twice in one session, return to the title screen, play again and check the latest progress after a cold restart.
-- Test the same record on PicoGX, then return it to M4. With the counter, alternating M4 → PicoGX → M4 → PicoGX should give counts 1, 2, 3, 4. This sequence passed in CPCSyntaxError with the patched M4 build and Navigator v1.0. Repeat on physical hardware before release.
+- Test your own release CPR on both devices. Back up the destination save, copy the whole 16 KiB file into the PicoGX card's root `/saves/` folder, load it and save new progress. Copy the updated file back to `/saves/` on M4 and verify the new progress. With the counter, alternating M4 → PicoGX → M4 → PicoGX should give counts 1, 2, 3, 4. This sequence passed in CPCSyntaxError with the patched M4 build and Navigator v1.0. Repeat on physical hardware before release.
 - With disposable files, test a wrong size, a foreign ID and a damaged record with the right ID. Verify that no invalid record is overwritten. Also check the game remains playable without a save device.
 - Test the final CPR after packing. If progress vanishes during startup, check bank zero's marker, the lifetime of the handoff at `#7000` and whether the game overwrites the initialised module.
 
