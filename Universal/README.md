@@ -102,6 +102,8 @@ CPCSyntaxError passed both device orders for the example, cross-device loads at 
 
 On physical hardware, the 367-byte example passed PicoGX (white) to M4 (cyan) and back to PicoGX (green) without conversion. The transferred 16 KiB file matched the expected second record byte for byte, including both counter bytes (02) and CRC-16 (0xCF8A). The maximum payload was tested in the emulator only.
 
+On physical PicoGX firmware 1.2.2, the same 367-byte UNIVERSAL.cpr example passed four launches starting with no save. The first launch after flashing showed white. After a power cycle, cyan confirmed the first record and the cartridge issued the second write. Two further power cycles each produced green, confirming the second record loaded twice without another write. This test covers the RAM-based STOP recovery in the example.
+
 ## Run the optional emulator tests
 
 Use Python 3, RASM on PATH and a CPCSyntaxError build with M4, PicoGX, scripted input and RAM dumps. The test expects a roms folder beside the emulator executable. From this directory, supply your own paths in this order.
