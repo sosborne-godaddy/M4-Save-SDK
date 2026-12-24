@@ -6,6 +6,8 @@
 
 **Start with the [Universal Save SDK](Universal/README.md)** for a new game on both M4 WiFi and PicoGX. One RASM include handles device detection, loading, validation and writing. Use M4 Navigator v1.3.0 or M4RUN v1.1.0 or later on M4. The same save transfers between devices without conversion.
 
+**Developing for PicoGX alone?** You can use the library without an M4. It checks whether a save belongs to your game, detects damaged records and waits for the cartridge ROM to return after `STOP`. [See what the SDK adds to the PicoGX protocol](Universal/README.md#why-use-the-sdk-for-picogx-alone).
+
 **[Choose a unique four-character game ID](Universal/README.md#choose-a-unique-game-id)** before releasing your game. The filename selects a save, and the ID helps prevent a different game from overwriting it. Keep the ID stable across both devices and compatible releases. The SDK also checks the format version, payload length and CRC-16.
 
 | Your project | Start here |

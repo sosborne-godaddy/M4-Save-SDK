@@ -4,6 +4,18 @@
 
 [Choose a game ID](#choose-a-unique-game-id) | [Integrate the library](#add-it-to-a-new-game) | [Example source](universal.asm) | [Test cartridge](UNIVERSAL.cpr)
 
+## Why use the SDK for PicoGX alone?
+
+You do not need an M4 board or launcher. The SDK uses the same read, write and `STOP` commands described in the [official PicoGX programming guide](https://github.com/Neo2003/PicoGX/blob/master/Programming.md#saving-progress-high-score-or-anything-else). The guide explains how to transfer bytes. The SDK supplies a record format and handles decisions each game would otherwise need to implement.
+
+- **Protect existing progress.** Two cartridges named RUNNER.cpr can share the same save path even in different folders. The SDK checks the game ID, format version, payload length and CRC-16. If a check fails, it disables writes so a later autosave cannot replace that record with defaults.
+- **Handle the first launch separately.** A save counts as blank only if all 16 KiB are zero or all are `FF`. The game can set defaults in RAM and wait for a score or settings change before calling `saveWrite`. A partially written record with a blank first byte fails validation.
+- **Return to ROM after a transfer.** PicoGX temporarily maps save data over bank zero during reads. After `STOP`, the SDK stays in RAM and checks for the original startup opcode and the cartridge's `M4SAVE` marker before returning. This avoids relying on a fixed delay. If the mapping never returns, the wait can stall.
+
+The [367-byte example](universal.asm) passed four launches on physical PicoGX firmware 1.2.2, including two consecutive reloads after power cycles. This checks one implementation. The CRC can detect damage but cannot recover lost data or guarantee a write survives a power cut.
+
+For a game with an established save layout, weigh the cost of migration against these benefits. The SDK requires a [specific RAM layout and interrupt handling](#memory-and-timing) and allows up to 16,374 bytes of game data. You can also apply these checks in your existing PicoGX routines.
+
 ## Choose a unique game ID
 
 **Give each game its own four-character ID.** Use exactly four uppercase ASCII letters or digits (`A-Z`, `0-9`). Choose a distinctive combination, check your other projects and document it alongside the save layout. The SDK checks the characters but cannot tell whether another developer already uses the ID. Replace the sample IDs `UD01` and `RACE` before shipping.
