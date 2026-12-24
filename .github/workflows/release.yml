@@ -1,4 +1,4 @@
-name: Prepare v2.0.0 draft release
+name: Prepare v2.1.0 draft release
 on:
   workflow_dispatch:
 
@@ -15,10 +15,10 @@ jobs:
       - name: Verify downloads
         run: |
           cd downloads
-          cp ../counter.cpr ../V2/FULLTEST.cpr .
+          cp ../Universal/UNIVERSAL.cpr ../counter.cpr ../V2/FULLTEST.cpr .
           sha256sum --check SHA256SUMS.txt
       - name: Attach files to an unpublished draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v2.0.0 --draft --target "$GITHUB_SHA" --title "M4-Save-SDK v2.0.0" --notes-file RELEASE.md V2/FULLTEST.cpr counter.cpr downloads/M4-Save-SDK-v2.0.0.zip downloads/SHA256SUMS.txt
+          gh release create v2.1.0 --draft --target "$GITHUB_SHA" --title "M4-Save-SDK v2.1.0" --notes-file RELEASE.md Universal/UNIVERSAL.cpr V2/FULLTEST.cpr counter.cpr downloads/M4-Save-SDK-v2.1.0.zip downloads/SHA256SUMS.txt

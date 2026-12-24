@@ -1,10 +1,20 @@
-# M4 Save SDK v2.0.0
+# M4 Save SDK v2.1.0
 
-[M4-Save-SDK-v2.0.0.zip](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.0.0/M4-Save-SDK-v2.0.0.zip) · [FULLTEST.cpr](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.0.0/FULLTEST.cpr) · [counter.cpr](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.0.0/counter.cpr) · [SHA256SUMS.txt](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.0.0/SHA256SUMS.txt)
+**[Download the complete SDK](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.1.0/M4-Save-SDK-v2.1.0.zip)** | [Universal test cartridge](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.1.0/UNIVERSAL.cpr) | [Release notes](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/tag/v2.1.0) | [Checksums](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.1.0/SHA256SUMS.txt)
 
-M4SAVE v2 supports records anywhere in a 16 KiB save file. Existing M4SAVE v1 games and saves need no changes. Games must implement M4 support to save through either launcher. [Release notes](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/tag/v2.0.0)
+## Universal Save SDK for new games
 
-Use the [v2 integration guide](V2/README.md) for larger records. The FULLTEST cartridge exercises M4 only. For small records, the v1 counter below demonstrates both M4 and PicoGX.
+**Start with the [Universal Save SDK](Universal/README.md)** for a new game on both M4 WiFi and PicoGX. One RASM include handles device detection, loading, validation and writing. Use M4 Navigator v1.3.0 or M4RUN v1.1.0 or later on M4. The same save transfers between devices without conversion.
+
+**[Choose a unique four-character game ID](Universal/README.md#choose-a-unique-game-id)** before releasing your game. The filename selects a save, and the ID helps prevent a different game from overwriting it. Keep the ID stable across both devices and compatible releases. The SDK also checks the format version, payload length and CRC-16.
+
+| Your project | Start here |
+| --- | --- |
+| New game with 1 to 16,374 bytes of game data | [Universal guide](Universal/README.md) and [working example](Universal/universal.asm) |
+| Existing game using M4SAVE v1 | Keep the v1 interface documented below. No rebuild is needed. |
+| Game with its own 16 KiB layout and PicoGX routines | Use the [M4SAVE v2 integration guide](V2/README.md) for the M4 side. |
+
+The universal library uses the existing M4SAVE v2 launcher protocol. Its nine-byte save header is a separate file format. Existing games do not automatically migrate.
 
 ## M4SAVE v1 dual-save SDK
 
