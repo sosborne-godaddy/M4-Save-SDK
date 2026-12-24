@@ -2,7 +2,7 @@
 
 **Starting a new dual-device game?** Use the [Universal Save SDK](../Universal/README.md) and [choose a unique game ID](../Universal/README.md#choose-a-unique-game-id). This lower-level guide is for developers who manage their own file layout and PicoGX support.
 
-Use v2 when a game needs more than the first 128 bytes of its 16 KiB save. Install Navigator v1.3.0 or M4RUN v1.1.0 or later. Earlier stable releases only support v1.
+Use v2 when a game needs more than the first 128 bytes of its 16 KiB save. Install [M4 Navigator](https://github.com/sosborne-godaddy/M4-Navigator) v1.3.0 or [M4RUN](https://github.com/sosborne-godaddy/M4RUN) v1.1.0 or later. Earlier stable releases only support v1.
 
 Downloads for [M4-Navigator](https://github.com/sosborne-godaddy/M4-Navigator/releases/tag/v1.3.0) and [M4RUN](https://github.com/sosborne-godaddy/M4RUN/releases/tag/v1.1.0).
 
@@ -22,7 +22,7 @@ Both launchers therefore read a full save written by the other after a cold boot
 
 ## Hardware check
 
-1. Back up the current launcher ROMs. Install M4-Navigator-v1.3.0.ROM and M4RUN.ROM in place of the two launchers. Do not leave a second copy of either RSX enabled. Keep the M4 ROM enabled. Reset to a fresh BASIC prompt.
+1. Back up the current launcher ROMs. For this two-launcher test, install M4-Navigator-v1.3.0.ROM and M4RUN.ROM in place of the two launchers. Players only need one launcher for ordinary use. Do not leave a second copy of either RSX enabled. Keep the M4 ROM enabled. Reset to a fresh BASIC prompt.
 2. Copy FULLTEST.cpr into a test folder on the M4. Keep the exact filename. Start without FULLTEST.SAV either beside it or in the root /saves folder. Move any previous test save somewhere safe first. No game or personal save is needed.
 3. Launch FULLTEST.cpr with |NAV. White means it saw a blank file and sent the first pattern. Wait for SD activity to finish and give it a few more seconds before switching off.
 4. Power on. Enter the same folder if needed and run |M4RUN,"FULLTEST.cpr" from BASIC. Bright cyan means it verified every byte and sent a different second pattern. Wait as above and power off.

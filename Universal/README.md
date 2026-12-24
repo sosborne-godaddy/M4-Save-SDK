@@ -34,10 +34,10 @@ The filename selects the file. The ID checks who owns the progress inside it. Fo
 
 ## Try the example
 
-Back up your saves. Use UNIVERSAL.cpr under its own name. On M4 launch with M4 Navigator v1.3.0 or M4RUN v1.1.0 or later. The launcher prepares the file and provides the M4SAVE v2 handoff. Both cards use /saves/UNIVERSAL.SAV. Keep any earlier test files out of the way, including adjacent M4 saves.
+Back up your saves. Use UNIVERSAL.cpr under its own name. On M4 launch with either [M4 Navigator](https://github.com/sosborne-godaddy/M4-Navigator) [v1.3.0](https://github.com/sosborne-godaddy/M4-Navigator/releases/tag/v1.3.0) or [M4RUN](https://github.com/sosborne-godaddy/M4RUN) [v1.1.0](https://github.com/sosborne-godaddy/M4RUN/releases/tag/v1.1.0) or later. The launcher prepares the file and provides the M4SAVE v2 handoff. Both cards use /saves/UNIVERSAL.SAV. Keep any earlier test files out of the way, including adjacent M4 saves.
 
 1. Start fresh on PicoGX. White means the cartridge issued the first write.
-2. Wait for SD activity to finish and power off. Copy the whole save to M4. Open the same CPR through Navigator. Cyan means the first record passed validation and the cartridge issued the second write.
+2. Wait for SD activity to finish and power off. Copy the whole save to M4. Open the same CPR through either M4 launcher. Cyan means the first record passed validation and the cartridge issued the second write.
 3. After SD activity stops, power off and copy the updated save back to PicoGX. Green means it restored the second record. Later launches stay green without writing.
 
 You can also start on M4 and swap the devices in these steps. A solid colour is intentional. Blue means no supported interface was detected. Red means the SDK or example rejected the data or could not issue a write. A launcher may reject an unrelated or mis-sized file before the cartridge starts. Keep failed saves for diagnosis.
