@@ -2,6 +2,8 @@
 
 **[Download v1.0 ZIP](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v1.0/M4-Save-SDK-v1.0.zip)** · [Save Counter cartridge](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v1.0/counter.cpr) · [Release notes](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/tag/v1.0)
 
+**[M4SAVE v2 preview](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/tag/v2.0.0-preview.1)** gives compatible cartridges access to the full 16 KiB save. The preview includes source and hardware test results. Existing v1 games can keep using the stable download above.
+
 Use one CPR and one save format on both devices. This guide covers **M4 Navigator v1.0** and its **M4SAVE v1** interface for Amstrad Plus cartridge games. The example and library use RASM.
 
 **Confirmed on real hardware.** A save transferred from M4 WiFi to PicoGX and back retained progress without conversion. Both paths must use the same game ID and record layout inside the 16 KiB file.
