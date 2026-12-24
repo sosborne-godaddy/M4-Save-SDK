@@ -1,10 +1,14 @@
-# M4 Navigator and PicoGX dual-save SDK
+# M4 Save SDK v2.0.0
 
-**[Download v1.0 ZIP](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v1.0/M4-Save-SDK-v1.0.zip)** · [Save Counter cartridge](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v1.0/counter.cpr) · [Release notes](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/tag/v1.0)
+[M4-Save-SDK-v2.0.0.zip](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.0.0/M4-Save-SDK-v2.0.0.zip) · [FULLTEST.cpr](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.0.0/FULLTEST.cpr) · [counter.cpr](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.0.0/counter.cpr) · [SHA256SUMS.txt](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.0.0/SHA256SUMS.txt)
 
-**[M4SAVE v2 preview](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/tag/v2.0.0-preview.1)** gives compatible cartridges access to the full 16 KiB save. The preview includes source and hardware test results. Existing v1 games can keep using the stable download above.
+M4SAVE v2 supports records anywhere in a 16 KiB save file. Existing M4SAVE v1 games and saves need no changes. Games must implement M4 support to save through either launcher. [Release notes](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/tag/v2.0.0)
 
-Use one CPR and one save format on both devices. This guide covers **M4 Navigator v1.0** and its **M4SAVE v1** interface for Amstrad Plus cartridge games. The example and library use RASM.
+Use the [v2 integration guide](V2/README.md) for larger records. The FULLTEST cartridge exercises M4 only. For small records, the v1 counter below demonstrates both M4 and PicoGX.
+
+## M4SAVE v1 dual-save SDK
+
+Use one CPR and one save format on both devices. This guide covers the **M4SAVE v1** interface for Amstrad Plus cartridge games. The example and library use RASM.
 
 **Confirmed on real hardware.** A save transferred from M4 WiFi to PicoGX and back retained progress without conversion. Both paths must use the same game ID and record layout inside the 16 KiB file.
 
@@ -34,7 +38,7 @@ Use the supplied CPR or run this in the SDK directory with RASM on your path.
 rasm counter.asm -oc counter.cpr
 ```
 
-1. **M4** — Install M4 Navigator v1.0 alongside the M4 ROM. Use a Plus with M4 cartridge support and enough flash for a 512 KiB cartridge. The reference setup uses M4 ROM 2.0.8 in slot 6 and Navigator in slot 5. Copy just `counter.cpr` to a writable card. From BASIC, run `|NAV` and open the cartridge. Launch through Navigator each time so it can prepare the save. Alternatively, install M4RUN and launch the cartridge with `|M4RUN`. No separate helper ROM or BASIC loader is needed.
+1. **M4** — Install M4 Navigator v1.3.0 alongside the M4 ROM. Use a Plus with M4 cartridge support and enough flash for a 512 KiB cartridge. The reference setup uses M4 ROM 2.0.8 in slot 6 and Navigator in slot 5. Copy just `counter.cpr` to a writable card. From BASIC, run `|NAV` and open the cartridge. Launch through Navigator each time so it can prepare the save. Alternatively, install M4RUN and launch the cartridge with `|M4RUN`. No separate helper ROM or BASIC loader is needed.
 2. **PicoGX** — Launch the same CPR from PicoGX with save-capable firmware. The PicoGX reference documents saves from firmware 1.0.5 onwards.
 3. Wait for card activity to finish before powering down. Power-cycle and relaunch. The screen shows what the cartridge **read at startup**. A later cold launch confirms whether the write persisted.
 
