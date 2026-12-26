@@ -6,6 +6,10 @@ Use v2 when a game needs more than the first 128 bytes of its 16 KiB save. Insta
 
 Downloads for [M4-Navigator](https://github.com/sosborne-godaddy/M4-Navigator/releases/tag/v1.3.0) and [M4RUN](https://github.com/sosborne-godaddy/M4RUN/releases/tag/v1.1.0).
 
+## PicoGX timing in SDK v2.1.1
+
+This low-level M4 transport is unchanged. Games using their own PicoGX code should review the [write timing guidance](../PicoGX-timing.md). The bundled Universal and legacy v1 libraries apply the new delays when you rebuild your game with them.
+
 ## Hardware validation
 
 On a physical Amstrad Plus, the v2 test builds exchanged two full 16 KiB patterns across power cycles. A dual-save game loaded an M4 save on PicoGX, saved a settings change there and restored it on M4 without conversion. The stable ROMs also passed the v1 counter and v2 full-file tests in CPCSyntaxError.

@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import argparse, os, subprocess, tempfile, shutil, binascii
 root=Path(__file__).resolve().parent
 rom=(root/'UNIVERSAL.cpr').read_bytes()
-def run(mode,initial=None,image=rom,frames=410):
+def run(mode,initial=None,image=rom,frames=410,expected_ticks=None):
     with tempfile.TemporaryDirectory() as td:
         w=Path(td)
         shutil.copytree(exe.parent/'roms',w/'roms')
@@ -26,6 +26,9 @@ def run(mode,initial=None,image=rom,frames=410):
         mem=(w/'ram.bin').read_bytes()
         data=sav.read_bytes() if sav.exists() else b''
         print(mode,hex(mem[0x8102]),mem[0x4000:0x400b].hex(),len(data),data[:11].hex(),flush=True)
+        if expected_ticks is not None:
+            trace=mem[0xa100:0xa10d]
+            assert trace==bytes([expected_ticks])+bytes(range(expected_ticks))+bytes(12-expected_ticks),trace
         return mem[0x8102],data
 
 def record(n,size=367):
@@ -71,6 +74,62 @@ def extra():
         list(pool.map(damaged,[('pico',0),('pico',4),('run',5),('pico',7),('run',375)]))
     print('Edge and refusal tests passed')
 
+def hook_cart(legacy):
+    # Run a copied callback with disposable data. Record every index and
+    # deliberately clobber the main registers including the loop counter.
+    with tempfile.TemporaryDirectory() as td:
+        w=Path(td)
+        folder=root.parent if legacy else root
+        for item in folder.glob('*.asm'):
+            shutil.copyfile(item,w/item.name)
+        src=w/('counter.asm' if legacy else 'universal.asm')
+        code=src.read_text()
+        setup='''    ld sp,#bff0
+    ld hl,hookImage
+    ld de,#a000
+    ld bc,hookEnd-hookImage
+    ldir
+    xor a
+    ld hl,#a100
+    ld b,13
+clearTrace:
+    ld (hl),a
+    inc hl
+    djnz clearTrace
+'''
+        hook='''SAVE_PICO_TICK equ #a000
+hookImage:
+    ld hl,#a100
+    ld c,(hl)
+    ld b,0
+    inc (hl)
+    inc hl
+    add hl,bc
+    ld (hl),a
+    ld bc,0
+    ld de,0
+    xor a
+    ret
+hookEnd:
+'''
+        marker='    include "marker.asm"' if legacy else 'saveRAM equ #9000'
+        src.write_text(code.replace('    ld sp,#bff0',setup).replace(marker,hook+marker))
+        subprocess.run(['rasm',src.name,'-oc','hook.cpr'],cwd=w,check=True,stdout=subprocess.DEVNULL)
+        return (w/'hook.cpr').read_bytes()
+
+def check_hooks():
+    for legacy in (False,True):
+        image=hook_cart(legacy)
+        for mode in ('pico','run'):
+            _,data=run(mode,image=image,expected_ticks=12 if mode=='pico' else 0)
+            if legacy:
+                assert data[:5]==bytes([67,78,84,49,1]) and data[127]==254
+            else:
+                assert data==record(1)
+        if not legacy:
+            assert run('pico',record(2),image,expected_ticks=0)==(0x52,record(2))
+    print('PicoGX hook order, read-only and M4 bypass passed')
+
 if __name__=='__main__':
     if not __debug__:
         raise SystemExit("Run without -O to enable checks.")
@@ -88,3 +147,4 @@ if __name__=='__main__':
         list(pool.map(cycle,[('pico','nav','pico'),('run','pico','run')]))
 
     extra()
+    check_hooks()

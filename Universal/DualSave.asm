@@ -136,6 +136,9 @@ saveWrite:
     ld hl,#4000
     ld de,usTotal
     ld b,0
+    ; B starts and ends at zero. Give PicoGX ~1 ms to accept WRITE.
+usWriteStart:
+    djnz usWriteStart
 usStreamPico:
     ld c,(hl)
     ld a,(bc)
@@ -144,7 +147,27 @@ usStreamPico:
     ld a,d
     or e
     jr nz,usStreamPico
-    call usStop
+    ld bc,7
+    call usCommand
+    ; Keep all cartridge accesses suspended for 12 intervals of ~20 ms
+    ; on a standard Plus. Optional hook runs from RAM with interrupts off.
+    ld b,12
+usWriteGuard:
+ifdef SAVE_PICO_TICK
+    push bc
+    ld a,12
+    sub b
+    call SAVE_PICO_TICK
+    pop bc
+endif
+    ld hl,2850
+usGuardLoop:
+    dec hl
+    ld a,h
+    or l
+    jr nz,usGuardLoop
+    djnz usWriteGuard
+    call usReady
     scf
     ret
 usRefuse:

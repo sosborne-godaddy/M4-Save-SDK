@@ -97,6 +97,9 @@ saveCommit:
     ld a,(#133c)
     ld a,(#25c4)
     ld a,(6)
+    ; B starts and ends at zero. Give PicoGX ~1 ms to accept WRITE.
+saveWriteStart:
+    djnz saveWriteStart
 saveSequential:
     ld c,(hl)
     ld a,(bc)
@@ -106,6 +109,24 @@ saveSequential:
     ld a,(#133c)
     ld a,(#25c4)
     ld a,(7)
+    ; Keep all cartridge accesses suspended for 12 intervals of ~20 ms
+    ; on a standard Plus. Optional hook runs from RAM with interrupts off.
+    ld b,12
+saveWriteGuard:
+ifdef SAVE_PICO_TICK
+    push bc
+    ld a,12
+    sub b
+    call SAVE_PICO_TICK
+    pop bc
+endif
+    ld hl,2850
+saveGuardLoop:
+    dec hl
+    ld a,h
+    or l
+    jr nz,saveGuardLoop
+    djnz saveWriteGuard
     ret
 saveM4:
     ld hl,saveSeek

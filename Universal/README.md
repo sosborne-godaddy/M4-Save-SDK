@@ -10,9 +10,9 @@ You do not need an M4 board or launcher. The SDK uses the same read, write and `
 
 - **Protect existing progress.** Two cartridges named RUNNER.cpr can share the same save path even in different folders. The SDK checks the game ID, format version, payload length and CRC-16. If a check fails, it disables writes so a later autosave cannot replace that record with defaults.
 - **Handle the first launch separately.** A save counts as blank only if all 16 KiB are zero or all are `FF`. The game can set defaults in RAM and wait for a score or settings change before calling `saveWrite`. A partially written record with a blank first byte fails validation.
-- **Return to ROM after a transfer.** PicoGX temporarily maps save data over bank zero during reads. After `STOP`, the SDK stays in RAM and checks for the original startup opcode and the cartridge's `M4SAVE` marker before returning. This avoids relying on a fixed delay. If the mapping never returns, the wait can stall.
+- **Return to ROM after a transfer.** PicoGX temporarily maps save data over bank zero during reads. After `STOP`, the SDK stays in RAM and checks for the original startup opcode and the cartridge's `M4SAVE` marker before returning. After writes, a settling interval precedes this check. If the mapping never returns, the wait can stall.
 
-The [367-byte example](universal.asm) passed four launches on physical PicoGX firmware 1.2.2, including two consecutive reloads after power cycles. This checks one implementation. The CRC can detect damage but cannot recover lost data or guarantee a write survives a power cut.
+Before v2.1.1 the [367-byte example](universal.asm) passed four launches on physical PicoGX firmware 1.2.2, including two consecutive reloads after power cycles. This checks one implementation. The CRC can detect damage but cannot recover lost data or guarantee a write survives a power cut.
 
 For a game with an established save layout, weigh the cost of migration against these benefits. The SDK requires a [specific RAM layout and interrupt handling](#memory-and-timing) and allows up to 16,374 bytes of game data. You can also apply these checks in your existing PicoGX routines.
 
@@ -91,8 +91,12 @@ To save, update exactly saveSize bytes at saveBuffer and call saveWrite with the
 
 - Both calls clobber AF, BC, DE and HL. Keep lower cartridge bank zero at address 0, ASIC registers unmapped and interrupts disabled for each call. Use a stack in writable RAM outside the buffers and SDK. Call from a safe pause in the game, before raster effects or after suspending them. Large CRC and I/O operations can span many frames.
 - Reserve #4000-#7FFF for initial load and leave #8000-#800B untouched until saveInit reads the handoff. The record stays at #4000. The payload starts at #4009 (saveBuffer). After loading you can reclaim memory above the payload through #7FFF. Keep the record mapped for each write.
-- The example uses 634 RAM bytes at #9000-#9279. Reserve saveRAM through saveEnd minus one for the session. The exact size depends on the payload length. Check your assembler symbols. Keep the stack separate.
+- The example uses 654 RAM bytes at #9000-#928D without a callback. Reserve saveRAM through saveEnd minus one for the session. The exact size depends on the payload length. Check your assembler symbols. Keep the stack separate.
 - PicoGX transfers and STOP recovery run in RAM. The code waits for the original startup opcode and the M4SAVE marker to return before resuming. A device that never restores the mapping can stall. This library targets standard CPRs up to 512 KiB, without extended cartridge block switching.
+
+### PicoGX write timing in v2.1.1
+
+Allow about 1 ms after WRITE and 240 ms after the write STOP on a standard Plus, in addition to data transfer and validation. The mapping check follows the delay. Reads use the original mapping check without these delays. See [RAM callback and timing](../PicoGX-timing.md) to keep audio or animation running during the post-write pause.
 
 ## File format
 
@@ -112,6 +116,8 @@ This header is for new integrations. Existing games may already use those bytes 
 
 CPCSyntaxError passed both device orders for the example, cross-device loads at the maximum payload, small and split records, refusal of invalid records and startup without a save device.
 
+### Hardware results before v2.1.1
+
 On physical hardware, the 367-byte example passed PicoGX (white) to M4 (cyan) and back to PicoGX (green) without conversion. The transferred 16 KiB file matched the expected second record byte for byte, including both counter bytes (02) and CRC-16 (0xCF8A). The maximum payload was tested in the emulator only.
 
 On physical PicoGX firmware 1.2.2, the same 367-byte UNIVERSAL.cpr example passed four launches starting with no save. The first launch after flashing showed white. After a power cycle, cyan confirmed the first record and the cartridge issued the second write. Two further power cycles each produced green, confirming the second record loaded twice without another write. This test covers the RAM-based STOP recovery in the example.
@@ -124,4 +130,4 @@ Use Python 3, RASM on PATH and a CPCSyntaxError build with M4, PicoGX, scripted 
 python check_universal.py path/to/cpcse.exe path/to/M4-Navigator-v1.3.0.ROM path/to/M4RUN.ROM
 ```
 
-The tests use temporary SD cards. They rebuild the example, exchange saves in both directions, check the payload limits and verify that malformed records remain unchanged. The emulator and launcher ROMs are separate downloads.
+The tests use temporary SD cards. They rebuild the example, exchange saves in both directions, check the payload limits and verify that malformed records remain unchanged. They also check the callback order for both libraries and confirm that read-only launches and M4 writes skip the callback. The emulator and launcher ROMs are separate downloads.

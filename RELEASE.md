@@ -1,17 +1,22 @@
-# M4 Save SDK v2.1.0
+# M4 Save SDK v2.1.1
 
-The Universal Save SDK is the recommended starting point for new Amstrad Plus games targeting both PicoGX and M4 WiFi. The ZIP includes the universal library, example cartridges, documentation and the existing v1 and v2 interfaces.
+## PicoGX compatibility update
 
-## Getting started
+Midnight Run GX could freeze at game over while saving a new high score on PicoGX firmware 1.2.3. A game build with additional time around the write completed a 6,618 m run on real hardware and restored the score after a power cycle. The exact firmware cause remains unconfirmed.
 
-1. Open the [universal guide](https://github.com/sosborne-godaddy/M4-Save-SDK/blob/v2.1.0/Universal/README.md) and include `Universal/DualSave.asm` once.
-2. Choose a unique four-character game ID. Use the same ID on both devices. A filename selects the save, while the ID helps prevent a different game from overwriting it.
-3. Call `saveInit` to detect the device and load progress. Call `saveWrite` when progress changes.
+This release applies the same precaution to both Universal and legacy v1 PicoGX writes. The libraries allow about 1 ms before sending data and about 240 ms after STOP. Universal still checks that cartridge ROM is visible before returning. An optional SAVE_PICO_TICK callback lets games run short RAM routines during the wait.
 
-On M4 use [Navigator v1.3.0](https://github.com/sosborne-godaddy/M4-Navigator/releases/tag/v1.3.0) or [M4RUN v1.1.0](https://github.com/sosborne-godaddy/M4RUN/releases/tag/v1.1.0) or later. Existing games can retain their current interfaces and save formats. The new header includes a game ID, version, length and CRC-16. Moving an existing game to that header requires a compatible layout or a migration.
+## Upgrading
 
-## Testing
+Replace Universal/DualSave.asm or the legacy dual.asm, rebuild your game and check the RAM allocation against the new end symbol. The Universal example now uses 654 bytes without the callback. Keep your existing save format, game ID and filename. M4 writes, the low-level M4SAVE v2 library and launcher requirements are unchanged.
 
-The 367-byte UNIVERSAL.cpr example passed a physical PicoGX to M4 to PicoGX round trip without conversion. The 16,374-byte maximum payload was tested in CPCSyntaxError only. One byte at the end of the 16 KiB file is reserved because the tested emulator can drop the last byte on PicoGX writes.
+The previous hardware result was for Midnight Run GX. The new SDK examples passed emulator checks and still need confirmation on physical PicoGX hardware. The included PicoGX-timing.md explains the callback and hardware test steps.
 
-Use UNIVERSAL.cpr for the new example, FULLTEST.cpr for the low-level v2 M4 transport and counter.cpr for the v1 dual-device example. Back up saves before testing.
+## Downloads and documentation
+
+Download **M4-Save-SDK-v2.1.1.zip** for the libraries, guides, examples and tests. The three example cartridges and SHA256SUMS.txt are also available separately.
+
+- [Universal integration guide](https://github.com/sosborne-godaddy/M4-Save-SDK/blob/v2.1.1/Universal/README.md)
+- [PicoGX timing and callback](https://github.com/sosborne-godaddy/M4-Save-SDK/blob/v2.1.1/PicoGX-timing.md)
+- [Legacy v1 guide](https://github.com/sosborne-godaddy/M4-Save-SDK/blob/v2.1.1/V1.md)
+- [Low-level M4SAVE v2 guide](https://github.com/sosborne-godaddy/M4-Save-SDK/blob/v2.1.1/V2/README.md)

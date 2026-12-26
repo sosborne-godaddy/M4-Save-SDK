@@ -1,8 +1,12 @@
-# M4 Save SDK v2.1.0
+# M4 Save SDK v2.1.1
 
 Add high scores, settings and game progress to an Amstrad Plus cartridge. The **Universal Save SDK** lets one game use the same 16 KiB save on PicoGX and M4 WiFi. It also works on PicoGX alone.
 
-**[Download the complete SDK](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.1.0/M4-Save-SDK-v2.1.0.zip)** | [Universal test cartridge](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.1.0/UNIVERSAL.cpr) | [Release notes](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/tag/v2.1.0) | [Checksums](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.1.0/SHA256SUMS.txt)
+**[Download the complete SDK](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.1.1/M4-Save-SDK-v2.1.1.zip)** | [Universal test cartridge](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.1.1/UNIVERSAL.cpr) | [Release notes](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/tag/v2.1.1) | [Checksums](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/download/v2.1.1/SHA256SUMS.txt)
+
+## PicoGX write timing in v2.1.1
+
+Rebuild games using either the Universal or v1 library to pick up the new PicoGX write delays. Existing save layouts and M4 launcher requirements are unchanged. See the [release notes](RELEASE.md) and [optional RAM callback](PicoGX-timing.md).
 
 ## What developers and players need
 
@@ -30,7 +34,7 @@ The [working example](Universal/universal.asm) shows the complete startup sequen
 
 | Existing game | Recommended approach |
 | --- | --- |
-| Already uses M4SAVE v1 | Keep the [v1 library and record layout](V1.md). No rebuild is required to keep using it. |
+| Already uses M4SAVE v1 | Keep the [v1 library and record layout](V1.md). Rebuild with the updated dual.asm to use the PicoGX timing changes. |
 | Has a custom PicoGX format with a stable four-byte ID at the start | Keep your PicoGX routines and use the [low-level M4SAVE v2 guide](V2/README.md) to read and write the same layout on M4. |
 | Can adopt the [universal nine-byte header](Universal/README.md#file-format) | Use the universal library for both devices. Plan a migration for existing saves if their layout differs. |
 | Has no four-byte ID or uses those bytes for something else | Design a compatible record and conversion path before enabling M4 writes. Keep the original files safe during migration. |
@@ -55,4 +59,4 @@ To move progress, wait for card activity to finish and power off. Back up the de
 
 Start with a fresh test filename or back up and move any previous test save first. See the [universal test instructions](Universal/README.md#try-the-example) for the transfer sequence and error colours.
 
-The 367-byte universal example passed a physical PicoGX to M4 to PicoGX round trip without conversion. It also passed four launches on PicoGX firmware 1.2.2. The maximum payload was tested in CPCSyntaxError only. [Test details](Universal/README.md#verification)
+Before v2.1.1, the 367-byte universal example passed a physical PicoGX to M4 to PicoGX round trip without conversion. It also passed four launches on PicoGX firmware 1.2.2. The maximum payload was tested in CPCSyntaxError only. [Test details](Universal/README.md#verification)
